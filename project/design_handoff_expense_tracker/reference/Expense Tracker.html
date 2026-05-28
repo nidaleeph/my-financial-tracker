@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Expense Tracker — Mission Control</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          display: ['Instrument Serif', 'serif'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  :root {
+    /* Mission Control — warm dark */
+    --bg: oklch(0.165 0.005 80);
+    --surface: oklch(0.215 0.008 80);
+    --surface-hi: oklch(0.27 0.008 80);
+    --border: oklch(0.32 0.006 80 / 0.6);
+    --border-hi: oklch(0.4 0.006 80 / 0.8);
+    --fg: oklch(0.96 0.005 80);
+    --muted: oklch(0.62 0.008 80);
+
+    --accent: oklch(0.92 0.18 130);          /* electric lime */
+    --accent-fg: oklch(0.18 0.01 130);
+    --accent-bg: oklch(0.92 0.18 130 / 0.1);
+    --accent-border: oklch(0.92 0.18 130 / 0.3);
+
+    --warn: oklch(0.82 0.15 70);
+    --warn-bg: oklch(0.82 0.15 70 / 0.1);
+    --warn-border: oklch(0.82 0.15 70 / 0.3);
+
+    --danger: oklch(0.72 0.16 25);
+    --danger-bg: oklch(0.72 0.16 25 / 0.1);
+    --danger-border: oklch(0.72 0.16 25 / 0.3);
+
+    --font-display: 'Instrument Serif', serif;
+  }
+
+  /* Light theme override */
+  :root[data-theme="light"] {
+    --bg: oklch(0.985 0.003 80);
+    --surface: oklch(0.97 0.004 80);
+    --surface-hi: oklch(0.93 0.005 80);
+    --border: oklch(0.85 0.006 80 / 0.8);
+    --border-hi: oklch(0.75 0.006 80);
+    --fg: oklch(0.2 0.01 80);
+    --muted: oklch(0.5 0.008 80);
+
+    --accent: oklch(0.65 0.2 145);
+    --accent-fg: oklch(0.98 0.005 145);
+    --accent-bg: oklch(0.65 0.2 145 / 0.08);
+    --accent-border: oklch(0.65 0.2 145 / 0.25);
+  }
+
+  /* Accent variants */
+  :root[data-accent="cyan"] {
+    --accent: oklch(0.85 0.16 210);
+    --accent-fg: oklch(0.18 0.01 210);
+    --accent-bg: oklch(0.85 0.16 210 / 0.1);
+    --accent-border: oklch(0.85 0.16 210 / 0.3);
+  }
+  :root[data-accent="magenta"] {
+    --accent: oklch(0.78 0.22 340);
+    --accent-fg: oklch(0.98 0.005 340);
+    --accent-bg: oklch(0.78 0.22 340 / 0.1);
+    --accent-border: oklch(0.78 0.22 340 / 0.3);
+  }
+  :root[data-accent="amber"] {
+    --accent: oklch(0.85 0.17 80);
+    --accent-fg: oklch(0.18 0.01 80);
+    --accent-bg: oklch(0.85 0.17 80 / 0.1);
+    --accent-border: oklch(0.85 0.17 80 / 0.3);
+  }
+
+  /* Density */
+  :root[data-density="compact"] { --r-mult: 0.85; }
+  :root[data-density="comfy"] { --r-mult: 1.15; }
+
+  html, body { background: oklch(0.1 0.005 80); color: var(--fg); }
+  body {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
+    margin: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum'; }
+  .font-display { font-family: 'Instrument Serif', serif; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Phone container — uses iOS frame externally; this is just the inside */
+  .phone-screen {
+    background: var(--bg);
+    color: var(--fg);
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Bottom tab bar */
+  .tab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: color-mix(in oklab, var(--bg) 70%, transparent);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border-top: 1px solid var(--border);
+    padding: 10px 8px 28px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    z-index: 20;
+  }
+  .tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+    color: var(--muted);
+    transition: color 0.2s;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-radius: 8px;
+    position: relative;
+  }
+  .tab-btn[data-active="true"] { color: var(--accent); }
+  .tab-btn[data-active="true"]::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+
+  /* Scrollbars - hide on phone */
+  .phone-screen::-webkit-scrollbar { width: 0; }
+
+  /* Hide tailwind dev warning */
+  body > div[data-tw-warn] { display: none !important; }
+
+  /* Animations */
+  @keyframes ping {
+    75%, 100% { transform: scale(2); opacity: 0; }
+  }
+  .animate-ping { animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+  /* Canvas background */
+  .canvas-bg {
+    background:
+      radial-gradient(circle at 30% 20%, oklch(0.22 0.02 130 / 0.4) 0%, transparent 50%),
+      radial-gradient(circle at 70% 80%, oklch(0.2 0.02 200 / 0.3) 0%, transparent 50%),
+      oklch(0.1 0.005 80);
+    background-attachment: fixed;
+  }
+</style>
+
+<!-- React + Babel -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="data.js"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="mobile-screens.jsx"></script>
+</head>
+<body class="canvas-bg">
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "dark",
+  "accent": "#3dd4ff",
+  "density": "comfy",
+  "displayFont": "grotesk"
+}/*EDITMODE-END*/;
+
+// Map accent hex → data-accent attribute (which swaps CSS vars)
+const ACCENT_MAP = {
+  '#d4ff3d': 'lime',
+  '#3dd4ff': 'cyan',
+  '#ff3d9c': 'magenta',
+  '#ffb53d': 'amber',
+};
+
+function App() {
+  const [tab, setTab] = useState('home');
+  const [sheet, setSheet] = useState(null);
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  // Apply tweaks to :root
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', t.theme);
+    document.documentElement.setAttribute('data-accent', ACCENT_MAP[t.accent] || 'lime');
+    document.documentElement.setAttribute('data-density', t.density);
+    const fontMap = {
+      instrument: "'Instrument Serif', serif",
+      grotesk: "'Space Grotesk', sans-serif",
+      mono: "'JetBrains Mono', monospace",
+    };
+    document.documentElement.style.setProperty('--font-display', fontMap[t.displayFont] || fontMap.instrument);
+  }, [t]);
+
+  const tabs = [
+    { id: 'home',   label: 'Home',   icon: 'home' },
+    { id: 'spend',  label: 'Spend',  icon: 'wallet' },
+    { id: 'goals',  label: 'Goals',  icon: 'target' },
+    { id: 'invest', label: 'Invest', icon: 'trend' },
+    { id: 'you',    label: 'You',    icon: 'eye' },
+  ];
+
+  const openWedding = () => setSheet('wedding');
+  const closeSheet = () => setSheet(null);
+
+  const ScreenComp = {
+    home:   <HomeScreen onOpenWedding={openWedding} />,
+    spend:  <SpendScreen />,
+    goals:  <GoalsScreen onOpenWedding={openWedding} />,
+    invest: <InvestScreen />,
+    you:    <YouScreen onTweaks={() => window.parent.postMessage({type: '__activate_edit_mode'}, '*')} />,
+  }[tab];
+
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center p-6 relative">
+      {/* Ambient grid pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.05]"
+           style={{
+             backgroundImage: 'linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px)',
+             backgroundSize: '60px 60px',
+           }} />
+
+      {/* Header annotation */}
+      <div className="absolute top-6 left-6 right-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/40 pointer-events-none">
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+          MISSION CONTROL · EXPENSE TRACKER v0.1
+        </div>
+        <div className="hidden md:block">DESIGN SYSTEM · MOBILE FIRST</div>
+      </div>
+
+      {/* Phone */}
+      <IOSDevice width={402} height={874} dark={true}>
+        <div style={{ position: 'relative', height: '100%', overflow: 'hidden' }}>
+          {/* Scrollable content area */}
+          <div className="phone-screen" style={{ paddingTop: '54px', paddingBottom: '96px', height: '100%', overflowY: 'auto' }}>
+            {ScreenComp}
+          </div>
+
+          {/* Sheet overlay (above content, below tab bar via z-index) */}
+          {sheet === 'wedding' && (
+            <WeddingSheet onClose={closeSheet} />
+          )}
+
+          {/* Bottom tab bar — fixed inside phone */}
+          <div className="tab-bar">
+            {tabs.map((tb) => (
+              <button key={tb.id}
+                      onClick={() => setTab(tb.id)}
+                      data-active={tab === tb.id}
+                      className="tab-btn">
+                <Icon name={tb.icon} size={18} strokeWidth={tab === tb.id ? 2 : 1.5} />
+                <span>{tb.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </IOSDevice>
+
+      {/* Side annotations */}
+      <div className="hidden lg:block absolute right-6 top-1/2 -translate-y-1/2 max-w-[240px]">
+        <div className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/40 mb-2">Active Tab</div>
+        <div className="text-2xl text-white/80" style={{ fontFamily: 'Instrument Serif' }}>{tabs.find(x => x.id === tab)?.label}</div>
+        <div className="font-mono text-[10px] text-white/30 mt-3 leading-relaxed">
+          Tap any goal to open detail sheet. Toggle Tweaks (toolbar) to switch theme, accent, density.
+        </div>
+        <div className="font-mono text-[10px] text-white/40 mt-6 space-y-2">
+          <div>↑↓ — scroll content</div>
+          <div>← → — switch tabs</div>
+          <div>esc — close sheet</div>
+        </div>
+      </div>
+
+      {/* Tweaks panel */}
+      <TweaksPanel title="Design System">
+        <TweakSection label="Appearance" />
+        <TweakRadio label="Theme" value={t.theme}
+                    options={['dark', 'light']}
+                    onChange={(v) => setTweak('theme', v)} />
+        <TweakColor label="Accent" value={t.accent}
+                    options={['#d4ff3d', '#3dd4ff', '#ff3d9c', '#ffb53d']}
+                    onChange={(v) => setTweak('accent', v)} />
+        <TweakSection label="Density" />
+        <TweakRadio label="Spacing" value={t.density}
+                    options={['compact', 'regular', 'comfy']}
+                    onChange={(v) => setTweak('density', v)} />
+        <TweakSection label="Typography" />
+        <TweakSelect label="Display font" value={t.displayFont}
+                     options={[
+                       { value: 'instrument', label: 'Instrument Serif' },
+                       { value: 'grotesk', label: 'Space Grotesk' },
+                       { value: 'mono', label: 'JetBrains Mono' },
+                     ]}
+                     onChange={(v) => setTweak('displayFont', v)} />
+      </TweaksPanel>
+    </div>
+  );
+}
+
+// Map accent string to CSS var change via :root[data-accent]
+// (handled in the App effect above)
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+</body>
+</html>

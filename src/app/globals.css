@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: oklch(0.165 0.005 80);
+  --surface: oklch(0.215 0.008 80);
+  --surface-hi: oklch(0.27 0.008 80);
+  --border: oklch(0.32 0.006 80 / 0.6);
+  --border-hi: oklch(0.4 0.006 80 / 0.8);
+  --fg: oklch(0.96 0.005 80);
+  --muted: oklch(0.62 0.008 80);
+
+  --accent: oklch(0.92 0.18 130);
+  --accent-fg: oklch(0.18 0.01 130);
+  --accent-bg: oklch(0.92 0.18 130 / 0.1);
+  --accent-border: oklch(0.92 0.18 130 / 0.3);
+
+  --warn: oklch(0.82 0.15 70);
+  --warn-bg: oklch(0.82 0.15 70 / 0.1);
+  --warn-border: oklch(0.82 0.15 70 / 0.3);
+
+  --danger: oklch(0.72 0.16 25);
+  --danger-bg: oklch(0.72 0.16 25 / 0.1);
+  --danger-border: oklch(0.72 0.16 25 / 0.3);
+
+  --font-display: 'Instrument Serif', serif;
+}
+
+:root[data-theme='light'] {
+  --bg: oklch(0.985 0.003 80);
+  --surface: oklch(0.97 0.004 80);
+  --surface-hi: oklch(0.93 0.005 80);
+  --border: oklch(0.85 0.006 80 / 0.8);
+  --border-hi: oklch(0.75 0.006 80);
+  --fg: oklch(0.2 0.01 80);
+  --muted: oklch(0.5 0.008 80);
+  --accent: oklch(0.65 0.2 145);
+  --accent-fg: oklch(0.98 0.005 145);
+  --accent-bg: oklch(0.65 0.2 145 / 0.08);
+  --accent-border: oklch(0.65 0.2 145 / 0.25);
+}
+
+:root[data-accent='cyan'] {
+  --accent: oklch(0.85 0.16 210);
+  --accent-fg: oklch(0.18 0.01 210);
+  --accent-bg: oklch(0.85 0.16 210 / 0.1);
+  --accent-border: oklch(0.85 0.16 210 / 0.3);
+}
+:root[data-accent='magenta'] {
+  --accent: oklch(0.78 0.22 340);
+  --accent-fg: oklch(0.98 0.005 340);
+  --accent-bg: oklch(0.78 0.22 340 / 0.1);
+  --accent-border: oklch(0.78 0.22 340 / 0.3);
+}
+:root[data-accent='amber'] {
+  --accent: oklch(0.85 0.17 80);
+  --accent-fg: oklch(0.18 0.01 80);
+  --accent-bg: oklch(0.85 0.17 80 / 0.1);
+  --accent-border: oklch(0.85 0.17 80 / 0.3);
+}
+
+:root[data-density='compact'] {
+  --r-mult: 0.85;
+}
+:root[data-density='comfy'] {
+  --r-mult: 1.15;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-grotesk, 'Space Grotesk'), system-ui, sans-serif;
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+.font-mono {
+  font-family: var(--font-mono, 'JetBrains Mono'), ui-monospace, monospace;
+  font-feature-settings: 'tnum';
+}
+.font-display {
+  font-family: var(--font-display);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+.animate-ping {
+  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.canvas-bg {
+  background:
+    radial-gradient(circle at 30% 20%, oklch(0.22 0.02 130 / 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 70% 80%, oklch(0.2 0.02 200 / 0.3) 0%, transparent 50%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Bottom tab bar — fixed at viewport bottom on mobile, hidden on desktop */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: color-mix(in oklab, var(--bg) 70%, transparent);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border-top: 1px solid var(--border);
+  padding: 10px 6px max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  z-index: 20;
+}
+
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  color: var(--muted);
+  transition: color 0.2s;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-radius: 8px;
+  position: relative;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+.tab-btn[data-active='true'] {
+  color: var(--accent);
+}
+.tab-btn[data-active='true']::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
